@@ -76,7 +76,34 @@ export default async function handler(req, res) {
   if (!authed) return res.status(401).json({ error: 'Belum masuk sebagai admin' });
 
   if (action === 'list') {
-    return res.status(200).json({ codes: state.codes });
+    return res.status(200).json({ codes: state.codes, content: state.content });
+  }
+
+  if (action === 'saveContent') {
+    const c = body.content || {};
+    const clean = (v, max) => String(v || '').trim().slice(0, max);
+    const title = clean(c.title, 80);
+    const intro = clean(c.intro, 300);
+    if (!title) return res.status(400).json({ error: 'Judul tidak boleh kosong' });
+    if (!Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 8) {
+      return res.status(400).json({ error: 'Bagian tutorial harus 1–8 bagian' });
+    }
+    const sections = [];
+    for (const s of c.sections) {
+      const stitle = clean(s && s.title, 90);
+      const hint = clean(s && s.hint, 200);
+      const steps = (Array.isArray(s && s.steps) ? s.steps : [])
+        .map((x) => clean(x, 300))
+        .filter(Boolean)
+        .slice(0, 12);
+      if (!stitle || !steps.length) {
+        return res.status(400).json({ error: 'Setiap bagian wajib punya judul dan minimal 1 langkah' });
+      }
+      sections.push({ id: clean(s.id, 40) || crypto.randomUUID(), title: stitle, hint, steps });
+    }
+    state.content = { title, intro, sections };
+    await saveState(state);
+    return res.status(200).json({ ok: true, content: state.content });
   }
 
   if (action === 'add') {

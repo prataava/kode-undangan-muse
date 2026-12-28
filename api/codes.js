@@ -11,6 +11,7 @@ export default async function handler(req, res) {
         active: c.active,
         note: c.note || '',
       })),
+      content: state.content,
     });
   } catch {
     res.status(500).json({ error: 'Gagal memuat kode' });

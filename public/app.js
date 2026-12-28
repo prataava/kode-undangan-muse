@@ -2,6 +2,7 @@ const $ = (s) => document.querySelector(s);
 $('#logo').src = window.MUSE_LOGO || '';
 
 let codes = [];
+let content = null;
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,14 +43,14 @@ function renderShare() {
 function renderCodes() {
   const main = $('#codes');
   if (!codes.length) {
-    main.innerHTML = '<div class="card">Belum ada kode. Cek lagi nanti ya.</div>';
+    main.innerHTML = '<div class="card fade-in">Belum ada kode. Cek lagi nanti ya.</div>';
     return;
   }
   main.innerHTML = codes.map((c) => `
-    <div class="card">
+    <div class="card fade-in">
       <div class="code-row">
         <div class="code">${esc(c.code)}</div>
-        <span class="badge ${c.active ? 'on' : 'off'}">● ${c.active ? 'Aktif' : 'Habis'}</span>
+        <span class="badge ${c.active ? 'on' : 'off'}">${c.active ? 'Aktif' : 'Habis'}</span>
       </div>
       ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
       <button class="btn" data-copy="${esc(c.code)}" ${c.active ? '' : 'disabled'}>${c.active ? 'Salin Kode' : 'Sudah Habis'}</button>
@@ -60,14 +61,33 @@ function renderCodes() {
   renderShare();
 }
 
+function renderContent() {
+  if (!content) return;
+  if (content.title) {
+    $('#page-title').textContent = content.title;
+    document.title = `${content.title} — Kata Prata`;
+  }
+  if (content.intro) $('#page-intro').textContent = content.intro;
+  if (Array.isArray(content.sections) && content.sections.length) {
+    $('#tutorial').innerHTML = content.sections.map((sec) => `
+      <section class="tut fade-in">
+        <h2>${esc(sec.title)}</h2>
+        ${sec.hint ? `<p class="hint">${esc(sec.hint)}</p>` : ''}
+        ${(sec.steps || []).map((step, i) => `<div class="step"><span class="num">${i + 1}</span><span>${esc(step)}</span></div>`).join('')}
+      </section>`).join('');
+  }
+}
+
 async function loadCodes() {
   try {
     const r = await fetch('/api/codes');
     const d = await r.json();
     codes = d.codes || [];
+    content = d.content || null;
   } catch {
     codes = [];
   }
+  renderContent();
   renderCodes();
 }
 
@@ -162,8 +182,11 @@ function renderLogin() {
 async function renderPanel(msg) {
   sheet.innerHTML = '<p>Memuat panel…</p>';
   let list;
+  let editContent;
   try {
-    list = (await adminApi({ action: 'list' })).codes;
+    const d = await adminApi({ action: 'list' });
+    list = d.codes;
+    editContent = d.content || content;
   } catch {
     return renderLogin();
   }
@@ -175,13 +198,25 @@ async function renderPanel(msg) {
     <div class="err" id="panel-err"></div>
     <button class="btn" id="add-all">Tambah Semua</button>
     <div id="admin-list"></div>
+    <div class="divider"></div>
+    <h4>Edit Tampilan Halaman</h4>
+    <p>Ubah judul, teks pembuka, dan langkah-langkah tutorial yang dilihat pengunjung. Pengunjung hanya bisa membaca dan menyalin kode.</p>
+    <label for="edit-title">Judul halaman</label>
+    <input type="text" id="edit-title" maxlength="80">
+    <label for="edit-intro">Teks pembuka</label>
+    <textarea id="edit-intro" maxlength="300" style="min-height:64px"></textarea>
+    <div id="edit-sections"></div>
+    <button class="ghost" id="add-section">+ Tambah Bagian Tutorial</button>
+    <div class="ok-msg" id="content-msg"></div>
+    <div class="err" id="content-err"></div>
+    <button class="btn" id="save-content">Simpan Tampilan</button>
     <button class="ghost" id="logout">Keluar Admin</button>
     <button class="ghost" id="close-panel">Tutup</button>`;
   const listEl = $('#admin-list');
   listEl.innerHTML = list.map((c) => `
     <div class="admin-item">
       <div class="top"><span class="code">${esc(c.code)}</span>
-      <span class="badge ${c.active ? 'on' : 'off'}">● ${c.active ? 'Aktif' : 'Habis'}</span></div>
+      <span class="badge ${c.active ? 'on' : 'off'}">${c.active ? 'Aktif' : 'Habis'}</span></div>
       <input type="text" data-note="${c.id}" value="${esc(c.note || '')}" placeholder="Catatan singkat (opsional)">
       <div class="admin-actions">
         <button data-toggle="${c.id}" data-active="${c.active}">${c.active ? 'Tandai Habis' : 'Tandai Aktif'}</button>
@@ -221,6 +256,73 @@ async function renderPanel(msg) {
       renderPanel('Kode dihapus.');
     } catch (e) { fail(e); }
   }));
+  // --- Editor tampilan ---
+  let sections = JSON.parse(JSON.stringify((editContent && editContent.sections) || []));
+  $('#edit-title').value = (editContent && editContent.title) || '';
+  $('#edit-intro').value = (editContent && editContent.intro) || '';
+  const secEl = $('#edit-sections');
+  function syncSectionsFromDom() {
+    secEl.querySelectorAll('.edit-section').forEach((el, i) => {
+      sections[i].title = el.querySelector('[data-sec-title]').value;
+      sections[i].hint = el.querySelector('[data-sec-hint]').value;
+      sections[i].steps = el.querySelector('[data-sec-steps]').value.split('\n').map((x) => x.trim()).filter(Boolean);
+    });
+  }
+  function renderSections() {
+    secEl.innerHTML = sections.map((sec, i) => `
+      <div class="edit-section">
+        <label>Judul bagian ${i + 1}</label>
+        <input type="text" data-sec-title maxlength="90" value="${esc(sec.title || '')}">
+        <label>Keterangan singkat</label>
+        <input type="text" data-sec-hint maxlength="200" value="${esc(sec.hint || '')}">
+        <label>Langkah-langkah (satu langkah per baris)</label>
+        <textarea data-sec-steps>${esc((sec.steps || []).join('\n'))}</textarea>
+        <div class="row">
+          <button type="button" data-move="${i}:-1" ${i === 0 ? 'disabled' : ''}>↑ Naik</button>
+          <button type="button" data-move="${i}:1" ${i === sections.length - 1 ? 'disabled' : ''}>↓ Turun</button>
+          <button type="button" class="danger" data-del-sec="${i}">Hapus Bagian</button>
+        </div>
+      </div>`).join('');
+    secEl.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => {
+      syncSectionsFromDom();
+      const [i, dir] = b.dataset.move.split(':').map(Number);
+      const j = i + dir;
+      if (j < 0 || j >= sections.length) return;
+      [sections[i], sections[j]] = [sections[j], sections[i]];
+      renderSections();
+    }));
+    secEl.querySelectorAll('[data-del-sec]').forEach((b) => b.addEventListener('click', () => {
+      syncSectionsFromDom();
+      if (sections.length <= 1) { $('#content-err').textContent = 'Minimal harus ada 1 bagian tutorial.'; return; }
+      if (!confirm('Hapus bagian tutorial ini?')) return;
+      sections.splice(Number(b.dataset.delSec), 1);
+      renderSections();
+    }));
+  }
+  renderSections();
+  $('#add-section').addEventListener('click', () => {
+    syncSectionsFromDom();
+    if (sections.length >= 8) { $('#content-err').textContent = 'Maksimal 8 bagian tutorial.'; return; }
+    sections.push({ id: '', title: 'Bagian baru', hint: '', steps: ['Langkah pertama'] });
+    renderSections();
+  });
+  $('#save-content').addEventListener('click', async () => {
+    $('#content-err').textContent = '';
+    $('#content-msg').textContent = '';
+    syncSectionsFromDom();
+    try {
+      const d = await adminApi({
+        action: 'saveContent',
+        content: { title: $('#edit-title').value, intro: $('#edit-intro').value, sections },
+      });
+      content = d.content;
+      renderContent();
+      $('#content-msg').textContent = 'Tampilan disimpan dan langsung tampil ke pengunjung.';
+    } catch (e) {
+      $('#content-err').textContent = e.message;
+    }
+  });
+
   $('#logout').addEventListener('click', async () => {
     await adminApi({ action: 'logout' }).catch(() => {});
     overlay.classList.remove('open');

@@ -88,6 +88,35 @@ function renderShortcuts() {
   }
 }
 
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+
+function bindAccordion() {
+  const cards = document.querySelectorAll('#tutorial .tut-card');
+  cards.forEach((card) => {
+    const btn = card.querySelector('.tut-head');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const willOpen = !card.classList.contains('open');
+      cards.forEach((other) => {
+        other.classList.remove('open');
+        const b = other.querySelector('.tut-head');
+        if (b) {
+          b.setAttribute('aria-expanded', 'false');
+          const cta = b.querySelector('.tut-cta');
+          if (cta) cta.textContent = 'Ketuk untuk lihat langkahnya';
+        }
+      });
+      if (willOpen) {
+        card.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        const cta = btn.querySelector('.tut-cta');
+        if (cta) cta.textContent = 'Ketuk untuk tutup';
+      }
+    });
+  });
+}
+
 function renderContent() {
   renderShortcuts();
   if (!content) return;
@@ -97,12 +126,17 @@ function renderContent() {
   }
   if (content.intro) $('#page-intro').textContent = content.intro;
   if (Array.isArray(content.sections) && content.sections.length) {
-    $('#tutorial').innerHTML = content.sections.map((sec) => `
-      <section class="tut fade-in">
-        <h2>${esc(sec.title)}</h2>
-        ${sec.hint ? `<p class="hint">${esc(sec.hint)}</p>` : ''}
-        ${(sec.steps || []).map((step, i) => `<div class="step"><span class="num">${i + 1}</span><span>${esc(step)}</span></div>`).join('')}
+    $('#tutorial').innerHTML = content.sections.map((sec, i) => `
+      <section class="tut-card fade-in">
+        <h2 class="tut-head-wrap"><button class="tut-head" type="button" aria-expanded="false" aria-controls="tut-panel-${i}" id="tut-btn-${i}">
+          <span class="tut-head-tx"><span class="tut-title">${esc(sec.title)}</span>${sec.hint ? `<span class="tut-hint">${esc(sec.hint)}</span>` : ''}<span class="tut-cta">Ketuk untuk lihat langkahnya</span></span>
+          <span class="chev" aria-hidden="true">${CHEV}</span>
+        </button></h2>
+        <div class="tut-panel" id="tut-panel-${i}" role="region" aria-labelledby="tut-btn-${i}"><div class="tut-panel-inner"><div class="tut-steps">
+          ${(sec.steps || []).map((step, j) => `<div class="step"><span class="num">${j + 1}</span><span>${esc(step)}</span></div>`).join('')}
+        </div></div></div>
       </section>`).join('');
+    bindAccordion();
   }
 }
 
@@ -120,6 +154,7 @@ async function loadCodes() {
 }
 
 $('#copy-promo').addEventListener('click', (e) => copyText(promoText(), e.currentTarget, 'Salin Teks'));
+bindAccordion();
 loadCodes();
 
 /* ---------- Panel tersembunyi ---------- */

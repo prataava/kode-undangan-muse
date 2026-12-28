@@ -101,7 +101,27 @@ export default async function handler(req, res) {
       }
       sections.push({ id: clean(s.id, 40) || crypto.randomUUID(), title: stitle, hint, steps });
     }
-    state.content = { title, intro, sections };
+    let shortcuts = state.content && Array.isArray(state.content.shortcuts)
+      ? state.content.shortcuts
+      : undefined;
+    if (Array.isArray(c.shortcuts)) {
+      if (c.shortcuts.length < 1 || c.shortcuts.length > 3) {
+        return res.status(400).json({ error: 'Tombol shortcut harus 1–3 tombol' });
+      }
+      shortcuts = [];
+      for (const s of c.shortcuts) {
+        const id = ['web', 'android', 'ios'].includes(s && s.id) ? s.id : 'web';
+        const label = clean(s && s.label, 60);
+        const url = clean(s && s.url, 300);
+        let ok = false;
+        try { ok = new URL(url).protocol === 'https:'; } catch { ok = false; }
+        if (!label || !ok) {
+          return res.status(400).json({ error: 'Setiap shortcut wajib punya label dan URL https yang valid' });
+        }
+        if (!shortcuts.some((x) => x.id === id)) shortcuts.push({ id, label, url });
+      }
+    }
+    state.content = { title, intro, sections, ...(shortcuts ? { shortcuts } : {}) };
     await saveState(state);
     return res.status(200).json({ ok: true, content: state.content });
   }

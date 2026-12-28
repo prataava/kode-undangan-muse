@@ -61,7 +61,35 @@ function renderCodes() {
   renderShare();
 }
 
+const SHORTCUT_DESC = {
+  web: 'muse.ai · langsung dari browser',
+  android: 'Google Play · Muse from Meta',
+  ios: 'App Store · Muse from Meta',
+};
+
+function renderShortcuts() {
+  const nav = $('#shortcuts');
+  if (!nav) return;
+  const ua = navigator.userAgent || '';
+  const device = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'web';
+  if (content && Array.isArray(content.shortcuts) && content.shortcuts.length) {
+    const icons = {};
+    nav.querySelectorAll('[data-shortcut]').forEach((a) => { icons[a.dataset.shortcut] = a.querySelector('.ic').innerHTML; });
+    nav.innerHTML = content.shortcuts.map((s) => `
+      <a class="shortcut${s.id === device ? ' primary' : ''}" data-shortcut="${esc(s.id)}" href="${esc(s.url)}" target="_blank" rel="noopener">
+        <span class="ic">${icons[s.id] || icons.web || ''}</span>
+        <span class="tx"><span class="lb">${esc(s.label)}</span><span class="ds">${esc(SHORTCUT_DESC[s.id] || '')}</span></span>
+        <span class="arr">›</span>
+      </a>`).join('');
+  } else {
+    nav.querySelectorAll('[data-shortcut]').forEach((a) => {
+      a.classList.toggle('primary', a.dataset.shortcut === device);
+    });
+  }
+}
+
 function renderContent() {
+  renderShortcuts();
   if (!content) return;
   if (content.title) {
     $('#page-title').textContent = content.title;
@@ -205,6 +233,9 @@ async function renderPanel(msg) {
     <input type="text" id="edit-title" maxlength="80">
     <label for="edit-intro">Teks pembuka</label>
     <textarea id="edit-intro" maxlength="300" style="min-height:64px"></textarea>
+    <h4>Tombol Shortcut Muse</h4>
+    <p>Label dan URL tombol Masuk/Daftar serta unduh aplikasi. URL harus https.</p>
+    <div id="edit-shortcuts"></div>
     <div id="edit-sections"></div>
     <button class="ghost" id="add-section">+ Tambah Bagian Tutorial</button>
     <div class="ok-msg" id="content-msg"></div>
@@ -260,6 +291,24 @@ async function renderPanel(msg) {
   let sections = JSON.parse(JSON.stringify((editContent && editContent.sections) || []));
   $('#edit-title').value = (editContent && editContent.title) || '';
   $('#edit-intro').value = (editContent && editContent.intro) || '';
+  const shortcutDefaults = [
+    { id: 'web', label: 'Masuk / Daftar di Muse', url: 'https://muse.ai' },
+    { id: 'android', label: 'Unduh Aplikasi Android', url: 'https://play.google.com/store/apps/details?id=com.facebook.aura' },
+    { id: 'ios', label: 'Unduh Aplikasi iPhone', url: 'https://apps.apple.com/app/id6760173601' },
+  ];
+  const shortcutNames = { web: 'Website muse.ai', android: 'Android (Google Play)', ios: 'iPhone (App Store)' };
+  const currentShortcuts = (editContent && Array.isArray(editContent.shortcuts) && editContent.shortcuts.length)
+    ? editContent.shortcuts : shortcutDefaults;
+  $('#edit-shortcuts').innerHTML = shortcutDefaults.map((def) => {
+    const cur = currentShortcuts.find((s) => s.id === def.id) || def;
+    return `
+      <div class="edit-section">
+        <label>${shortcutNames[def.id]} — label tombol</label>
+        <input type="text" data-sc-label="${def.id}" maxlength="60" value="${esc(cur.label || def.label)}">
+        <label>URL</label>
+        <input type="text" data-sc-url="${def.id}" maxlength="300" value="${esc(cur.url || def.url)}">
+      </div>`;
+  }).join('');
   const secEl = $('#edit-sections');
   function syncSectionsFromDom() {
     secEl.querySelectorAll('.edit-section').forEach((el, i) => {
@@ -311,9 +360,14 @@ async function renderPanel(msg) {
     $('#content-msg').textContent = '';
     syncSectionsFromDom();
     try {
+      const shortcuts = shortcutDefaults.map((def) => ({
+        id: def.id,
+        label: document.querySelector(`[data-sc-label="${def.id}"]`).value,
+        url: document.querySelector(`[data-sc-url="${def.id}"]`).value,
+      }));
       const d = await adminApi({
         action: 'saveContent',
-        content: { title: $('#edit-title').value, intro: $('#edit-intro').value, sections },
+        content: { title: $('#edit-title').value, intro: $('#edit-intro').value, sections, shortcuts },
       });
       content = d.content;
       renderContent();

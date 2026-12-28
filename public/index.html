@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kode Undangan Muse — Kata Prata</title>
+<meta name="description" content="Salin kode undangan Muse dan ikuti tutorial cara memasukkannya di aplikasi Muse atau muse.ai.">
+<meta property="og:title" content="Kode Undangan Muse">
+<meta property="og:description" content="Salin kodenya, lalu tukarkan di aplikasi Muse dalam 48 jam pertama setelah bergabung.">
+<meta property="og:type" content="website">
+<style>
+:root{--blue:#0066ff;--blue-dark:#0052cc;--ink:#0f172a;--muted:#64748b;--line:#dbeafe;--bg:#f4f8ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 40px}
+header{text-align:center}
+#logo{width:110px;height:110px;object-fit:contain;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.eyebrow{letter-spacing:3px;font-weight:700;color:var(--blue);font-size:12px;margin-top:6px}
+h1{font-size:30px;margin:8px 0 6px;line-height:1.15}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 6px 20px rgba(0,102,255,.07)}
+.code-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.code{font-size:28px;font-weight:800;letter-spacing:3px;word-break:break-all}
+.badge{flex:0 0 auto;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px}
+.badge.on{background:#22c55e;color:#052e12}.badge.off{background:#ef4444;color:#fff}
+.note{color:var(--muted);font-size:13px;margin-top:6px}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:800}
+.btn:active{background:var(--blue-dark)}
+.btn[disabled]{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.share{display:flex;gap:8px;margin-top:16px}
+.share a,.share button{flex:1;text-align:center;padding:11px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--blue);font-weight:700;font-size:14px;text-decoration:none}
+h2{font-size:19px;margin:28px 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.step{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px;margin-top:9px;font-size:14px}
+.num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.menu-mock{margin-top:12px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+.menu-mock div{padding:11px 14px;font-size:14px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between}
+.menu-mock div:last-child{border-bottom:0}
+.menu-mock .hl{color:var(--blue);font-weight:800;background:#eff6ff}
+.caption{font-size:11px;color:#94a3b8;margin-top:6px}
+footer{text-align:center;color:#94a3b8;font-size:11px;margin-top:34px;line-height:1.7}
+footer a{color:var(--blue)}
+#overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 18px 28px}
+.sheet h3{margin:0 0 6px;font-size:20px}
+.sheet p{color:var(--muted);font-size:14px}
+.sheet input[type=password],.sheet input[type=text],.sheet textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;margin-top:8px}
+.sheet textarea{min-height:90px;resize:vertical}
+.err{color:#dc2626;font-size:13px;min-height:18px;margin-top:8px}
+.ok-msg{color:#16a34a;font-size:13px;min-height:18px;margin-top:8px}
+.ghost{width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--blue);font-weight:700}
+.admin-item{border:1px solid #e2e8f0;border-radius:13px;padding:12px;margin-top:10px}
+.admin-item .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.admin-item .code{font-size:20px}
+.admin-actions{display:flex;gap:8px;margin-top:10px}
+.admin-actions button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--blue)}
+.admin-actions button.danger{color:#dc2626;border-color:#fecaca}
+.loading{color:var(--muted);text-align:center;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img id="logo" alt="Logo Muse">
+<div class="eyebrow">MUSE AI</div>
+<h1>Kode Undangan Muse</h1>
+<p class="sub">Salin kodenya, lalu ikuti tutorial di bawah buat memasukkannya.</p>
+</header>
+
+<main id="codes"><div class="loading">Memuat kode…</div></main>
+
+<div class="share">
+<a id="share-wa" target="_blank" rel="noopener">WhatsApp</a>
+<a id="share-tg" target="_blank" rel="noopener">Telegram</a>
+<a id="share-x" target="_blank" rel="noopener">X</a>
+<button id="copy-promo" type="button">Salin Teks</button>
+</div>
+
+<h2>Cara masukin kodenya</h2>
+<p class="hint">Di aplikasi Muse (HP) — hanya tersedia 48 jam pertama setelah bergabung.</p>
+<div class="step"><span class="num">1</span><span>Ketuk <b>Salin Kode</b> pada kode yang berstatus Aktif di atas.</span></div>
+<div class="step"><span class="num">2</span><span>Buka aplikasi <b>Muse</b>, lalu daftar atau masuk.</span></div>
+<div class="step"><span class="num">3</span><span>Buka <b>Setelan → Redeem referral code</b>.</span></div>
+<div class="step"><span class="num">4</span><span>Tempel kodenya, lalu konfirmasi.</span></div>
+<div class="step"><span class="num">5</span><span>Selesai. Syarat dan reward mengikuti layar undangan resmi Muse.</span></div>
+<div class="menu-mock" aria-hidden="true">
+<div><span>Setelan</span><span>›</span></div>
+<div><span>Profil</span><span>›</span></div>
+<div class="hl"><span>Redeem referral code</span><span>›</span></div>
+<div><span>Tentang</span><span>›</span></div>
+</div>
+<p class="caption">Contoh tampilan menu (ilustrasi).</p>
+
+<h2>Di website muse.ai</h2>
+<p class="hint">Kalau kamu pakai Muse lewat browser.</p>
+<div class="step"><span class="num">1</span><span>Salin kode dari halaman ini.</span></div>
+<div class="step"><span class="num">2</span><span>Buka <a href="https://muse.ai" target="_blank" rel="noopener">muse.ai</a> dan masuk.</span></div>
+<div class="step"><span class="num">3</span><span>Buka <b>Settings → General → Usage → Redeem invite code</b>.</span></div>
+<div class="step"><span class="num">4</span><span>Tempel kodenya, lalu konfirmasi.</span></div>
+
+<footer>
+Dibuat oleh Kata Prata · bukan halaman resmi Muse/Meta.<br>
+Kode bisa habis sewaktu-waktu; penerimaan kode mengikuti ketentuan Muse.
+</footer>
+</div>
+
+<div id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script src="/logo.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
